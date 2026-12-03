@@ -195,7 +195,7 @@ export function Estoque() {
             <Field label="Valor de compra">
               <Input type="number" step="0.01" value={editando.valorCompra} onChange={(e) => setEditando({ ...editando, valorCompra: Number(e.target.value) })} />
             </Field>
-            <Field label="Preço de venda (anunciado)">
+            <Field label="Preço de venda base (os reparos lançados são somados a esse valor)">
               <Input type="number" step="0.01" value={editando.precoVenda} onChange={(e) => setEditando({ ...editando, precoVenda: Number(e.target.value) })} />
             </Field>
             <div className="col-span-1 sm:col-span-2">
@@ -392,8 +392,13 @@ function VeiculoLinha({
               <p className="font-medium">{formatMoeda(m.gastos)}</p>
             </div>
             <div>
-              <p className="text-gray-400 text-xs">{m.realizado ? "Vendido por" : "Anunciado por"}</p>
+              <p className="text-gray-400 text-xs">{m.realizado ? "Vendido por" : "Valor final (base + reparos)"}</p>
               <p className="font-medium">{formatMoeda(m.precoVenda)}</p>
+              {!m.realizado && m.gastos > 0 && (
+                <p className="text-[11px] text-gray-400">
+                  {formatMoeda(m.precoBase)} + {formatMoeda(m.gastos)}
+                </p>
+              )}
             </div>
             <div>
               <p className="text-gray-400 text-xs">Entrada</p>
