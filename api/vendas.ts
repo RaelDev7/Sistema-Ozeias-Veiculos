@@ -15,6 +15,8 @@ function vendaParaRow(venda: any) {
 async function gerarParcelas(venda: any) {
   await db.delete(schema.parcelas).where(eq(schema.parcelas.vendaId, venda.id));
   const valorAParcelar = venda.valorVenda - (venda.valorEntrada || 0);
+  // Entrada cobriu tudo (ex.: à vista pago na hora): não gera parcela zerada.
+  if (valorAParcelar <= 0.009) return;
   const valorParcela = valorAParcelar / venda.numeroParcelas;
   const dataBase = new Date(venda.data);
   const linhas = [];
