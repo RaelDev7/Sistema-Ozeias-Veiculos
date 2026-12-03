@@ -14,7 +14,15 @@ export function gastosVeiculo(veiculoId: string, despesas: Despesa[]): number {
   return despesas.filter((d) => d.veiculoId === veiculoId).reduce((s, d) => s + d.valor, 0);
 }
 
+/** Valor final de venda de um veículo em estoque: preço base + todos os reparos lançados.
+ *  Os reparos são repassados pro preço, então não reduzem o lucro. */
+export function valorFinalVeiculo(veic: Veiculo | undefined, despesas: Despesa[]): number {
+  if (!veic) return 0;
+  return (veic.precoVenda ?? 0) + gastosVeiculo(veic.id, despesas);
+}
+
 export interface MetricasVeiculo {
+  precoBase: number;
   valorCompra: number;
   gastos: number;
   custoTotal: number;
@@ -36,10 +44,12 @@ export function metricasVeiculo(
   const custoTotal = valorCompra + gastos;
   const vendaReal = vendas.find((v) => v.veiculoId === veiculoId);
   const realizado = !!vendaReal;
-  const precoVenda = vendaReal ? vendaReal.valorVenda : veic?.precoVenda ?? 0;
+  const precoBase = veic?.precoVenda ?? 0;
+  // Vendido: usa o valor real da venda. Em estoque: preço base + reparos (repassados ao cliente).
+  const precoVenda = vendaReal ? vendaReal.valorVenda : precoBase + gastos;
   const lucro = precoVenda - custoTotal;
   const markup = custoTotal > 0 ? (lucro / custoTotal) * 100 : 0;
-  return { valorCompra, gastos, custoTotal, precoVenda, realizado, lucro, markup };
+  return { precoBase, valorCompra, gastos, custoTotal, precoVenda, realizado, lucro, markup };
 }
 
 export function custoTotalVeiculo(veiculoId: string, veiculos: Veiculo[], despesas: Despesa[]): number {
@@ -127,12 +137,14 @@ export function resumoMensalVendas(vendas: Venda[]): { mes: string; label: strin
 export function dadosContratoPadrao(venda: Venda, nomeRepresentante: string): DadosContrato {
   return {
     representanteVendedor: EMPRESA.proprietario || nomeRepresentante,
-    cpfRepresentante: EMPRESA.cpfProprietario,
+    cpfRepresentante: "",
     formaPagamento: venda.formaPagamento === "parcelado" ? "financiamento" : "pix",
     formaPagamentoOutra: "",
     entradaDescricao:
       venda.formaPagamento === "avista"
-        ? "CARRO PAGO INTEGRAL"
+        ? venda.valorEntrada > 0 && venda.valorEntrada < venda.valorVenda
+          ? `Entrada de ${formatMoeda(venda.valorEntrada)} + restante de ${formatMoeda(venda.valorVenda - venda.valorEntrada)} à vista`
+          : "CARRO PAGO INTEGRAL"
         : venda.valorEntrada > 0
           ? `Entrada de ${formatMoeda(venda.valorEntrada)} + ${venda.numeroParcelas}x de ${formatMoeda((venda.valorVenda - venda.valorEntrada) / venda.numeroParcelas)}`
           : `${venda.numeroParcelas}x conforme parcelas do sistema, sem entrada`,
