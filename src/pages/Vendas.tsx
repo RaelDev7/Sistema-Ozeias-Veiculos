@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useDados } from "@/context/DataContext";
-import { statusExibicaoParcela, montarLinkWhatsapp } from "@/lib/metrics";
+import { statusExibicaoParcela, montarLinkWhatsapp, valorFinalVeiculo } from "@/lib/metrics";
 import { uid } from "@/lib/api";
 import { baixarCsv } from "@/lib/csv";
 import { useAuth } from "@/context/AuthContext";
@@ -29,7 +29,7 @@ function vazioVenda(): Venda {
 
 export function Vendas() {
   const { usuario } = useAuth();
-  const { veiculos, clientes, usuarios, vendas, parcelas, templates, salvarVenda, excluirVenda, darBaixaParcela, editarValorParcela } = useDados();
+  const { veiculos, despesas, clientes, usuarios, vendas, parcelas, templates, salvarVenda, excluirVenda, darBaixaParcela, editarValorParcela } = useDados();
   const [modalAberto, setModalAberto] = useState(false);
   const [editando, setEditando] = useState<Venda | null>(null);
   const [expandido, setExpandido] = useState<string | null>(null);
@@ -159,12 +159,12 @@ export function Vendas() {
                   value={editando.veiculoId}
                   onChange={(e) => {
                     const veic = veiculos.find((x) => x.id === e.target.value);
-                    // Ao escolher o carro, já puxa o preço de venda do estoque e o tipo (venda/repasse).
+                    // Ao escolher o carro, já puxa o valor do estoque (preço base + reparos) e o tipo (venda/repasse).
                     // O valor continua editável pra negociação; se já tem parcela paga, não mexe no valor.
                     setEditando({
                       ...editando,
                       veiculoId: e.target.value,
-                      ...(veic && !bloquearFinanceiro && veic.precoVenda > 0 ? { valorVenda: veic.precoVenda } : {}),
+                      ...(veic && !bloquearFinanceiro && valorFinalVeiculo(veic, despesas) > 0 ? { valorVenda: valorFinalVeiculo(veic, despesas) } : {}),
                       ...(veic ? { tipoContrato: veic.tipoOperacao } : {}),
                     });
                   }}
@@ -206,16 +206,24 @@ export function Vendas() {
               <Input type="date" value={editando.data} onChange={(e) => setEditando({ ...editando, data: e.target.value })} />
             </Field>
             <Field label="Forma de pagamento">
-              <Select disabled={bloquearFinanceiro} value={editando.formaPagamento} onChange={(e) => setEditando({ ...editando, formaPagamento: e.target.value as FormaPagamento, numeroParcelas: e.target.value === "avista" ? 1 : editando.numeroParcelas, valorEntrada: e.target.value === "avista" ? 0 : editando.valorEntrada })}>
+              <Select disabled={bloquearFinanceiro} value={editando.formaPagamento} onChange={(e) => setEditando({ ...editando, formaPagamento: e.target.value as FormaPagamento, numeroParcelas: e.target.value === "avista" ? 1 : editando.numeroParcelas })}>
                 <option value="avista">À vista</option>
                 <option value="parcelado">Parcelado</option>
               </Select>
             </Field>
+            <Field label="Valor de entrada (se o cliente deu entrada)">
+              <Input type="number" step="0.01" min={0} max={editando.valorVenda} disabled={bloquearFinanceiro} value={editando.valorEntrada} onChange={(e) => setEditando({ ...editando, valorEntrada: Number(e.target.value) })} />
+            </Field>
+            {editando.formaPagamento === "avista" && editando.valorEntrada > 0 && (
+              <div className="sm:col-span-2 -mt-2">
+                <p className="text-xs text-gray-500">
+                  Entrada de {formatMoeda(editando.valorEntrada)} · restante a receber:{" "}
+                  {formatMoeda(Math.max(editando.valorVenda - editando.valorEntrada, 0))}
+                </p>
+              </div>
+            )}
             {editando.formaPagamento === "parcelado" && (
               <>
-                <Field label="Valor de entrada">
-                  <Input type="number" step="0.01" min={0} max={editando.valorVenda} disabled={bloquearFinanceiro} value={editando.valorEntrada} onChange={(e) => setEditando({ ...editando, valorEntrada: Number(e.target.value) })} />
-                </Field>
                 <Field label="Número de parcelas">
                   <Input type="number" min={1} disabled={bloquearFinanceiro} value={editando.numeroParcelas} onChange={(e) => setEditando({ ...editando, numeroParcelas: Number(e.target.value) })} />
                 </Field>
