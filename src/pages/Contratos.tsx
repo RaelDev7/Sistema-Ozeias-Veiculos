@@ -1,3 +1,4 @@
+import { EMPRESA } from "@/config/empresa";
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import { useDados } from "@/context/DataContext";
@@ -200,8 +201,8 @@ function FormularioContrato({
           <Field label="Proprietário (assina pela Ozeias Veículos)">
             <Input value={dados.representanteVendedor} onChange={(e) => setDados({ ...dados, representanteVendedor: e.target.value })} />
           </Field>
-          <Field label="CPF do proprietário">
-            <Input value={dados.cpfRepresentante} onChange={(e) => setDados({ ...dados, cpfRepresentante: e.target.value })} />
+          <Field label="CNPJ da empresa (fixo)">
+            <Input value={`${EMPRESA.cnpj} — ${EMPRESA.nome}`} disabled />
           </Field>
           <Field label="Forma de pagamento">
             <Select value={dados.formaPagamento} onChange={(e) => setDados({ ...dados, formaPagamento: e.target.value as FormaPagamentoContrato })}>
