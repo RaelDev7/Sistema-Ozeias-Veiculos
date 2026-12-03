@@ -22,10 +22,9 @@ export function ContratoRepasse({
       <p className="text-center font-bold">VENDA DE VEÍCULO USADO EM CONDIÇÃO DE REPASSE</p>
 
       <p>
-        <strong>VENDEDORA:</strong> {EMPRESA.nome}, CNPJ nº {EMPRESA.cnpj || linhaVazia("curta")},{" "}
-        {EMPRESA.endereco}, {EMPRESA.cidade}, neste ato representada por seu único
-        proprietário, {dados.representanteVendedor || EMPRESA.proprietario}, CPF nº{" "}
-        {dados.cpfRepresentante || EMPRESA.cpfProprietario || linhaVazia("curta")}.
+        <strong>VENDEDORA:</strong> {EMPRESA.nome} ({EMPRESA.nomeCurto}), inscrita no CNPJ sob nº{" "}
+        {EMPRESA.cnpj}, com sede na {EMPRESA.endereco}, {EMPRESA.cidade}, neste ato representada
+        por seu proprietário, {dados.representanteVendedor || EMPRESA.proprietario}.
       </p>
 
       <h2>1. COMPRADOR(A)</h2>
@@ -171,7 +170,7 @@ export function ContratoRepasse({
               <br />
               VENDEDORA — {EMPRESA.nome}
               <br />
-              Proprietário — CPF: {dados.cpfRepresentante || EMPRESA.cpfProprietario}
+              CNPJ: {EMPRESA.cnpj}
             </td>
             <td className="assinatura" style={{ border: "none", width: "50%" }}>
               {cliente.nome}
