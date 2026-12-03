@@ -33,11 +33,10 @@ export function ContratoGarantia({
 
       <h2>1. IDENTIFICAÇÃO DAS PARTES</h2>
       <p>
-        VENDEDORA: {EMPRESA.nome}, pessoa jurídica de direito privado, inscrita no CNPJ sob nº{" "}
-        {EMPRESA.cnpj || linhaVazia("curta")}, com sede na {EMPRESA.endereco},{" "}
-        {EMPRESA.cidade}, neste ato representada por seu único proprietário,{" "}
-        {dados.representanteVendedor || EMPRESA.proprietario}, CPF nº{" "}
-        {dados.cpfRepresentante || EMPRESA.cpfProprietario || linhaVazia("curta")}.
+        VENDEDORA: {EMPRESA.nome} ({EMPRESA.nomeCurto}), pessoa jurídica de direito privado,
+        inscrita no CNPJ sob nº {EMPRESA.cnpj}, com sede na {EMPRESA.endereco},{" "}
+        {EMPRESA.cidade}, neste ato representada por seu proprietário,{" "}
+        {dados.representanteVendedor || EMPRESA.proprietario}.
       </p>
       <p>
         COMPRADOR(A): {cliente.nome}, nacionalidade {cliente.nacionalidade || "BRASILEIRO(A)"},
@@ -226,7 +225,7 @@ export function ContratoGarantia({
       </p>
       <p>Componentes abrangidos: {g.componentes}</p>
       <p>Observações e condições: {g.observacoes}</p>
-      <p>Local/canal para atendimento: LOJA {EMPRESA.nome} — WhatsApp {EMPRESA.whatsapp}</p>
+      <p>Local/canal para atendimento: LOJA {EMPRESA.nomeCurto} — WhatsApp {EMPRESA.whatsapp}</p>
       <p>
         A garantia contratual adicional complementa e não substitui a garantia legal
         aplicável.
@@ -275,7 +274,7 @@ export function ContratoGarantia({
               <br />
               Proprietário: {dados.representanteVendedor || EMPRESA.proprietario}
               <br />
-              CPF: {dados.cpfRepresentante || EMPRESA.cpfProprietario}
+              CNPJ: {EMPRESA.cnpj}
             </td>
             <td className="assinatura" style={{ border: "none", width: "50%" }}>
               COMPRADOR(A)
