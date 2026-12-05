@@ -142,7 +142,7 @@ export function Estoque() {
 
       <Modal open={modalAberto} onClose={() => setModalAberto(false)} title={editando?.marca ? "Editar veículo" : "Novo veículo"} wide>
         {editando && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="flex flex-col sm:grid sm:grid-cols-2 gap-4">
             <Field label="Marca">
               <Input value={editando.marca} onChange={(e) => setEditando({ ...editando, marca: e.target.value })} />
             </Field>
