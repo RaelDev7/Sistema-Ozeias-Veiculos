@@ -9,7 +9,8 @@ import { Card, Badge, Modal } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Input, Select, Textarea, Field } from "@/components/ui/Input";
 import { formatMoeda, formatData, hojeISO } from "@/lib/format";
-import { Plus, Trash2, Pencil, MessageCircle, ChevronDown, ChevronUp, Check, Download } from "lucide-react";
+import { Plus, Trash2, Pencil, MessageCircle, ChevronDown, ChevronUp, Check, Download, Receipt } from "lucide-react";
+import { ReciboModal, type AlvoRecibo } from "@/components/Recibo";
 
 function vazioVenda(): Venda {
   return {
@@ -152,7 +153,7 @@ export function Vendas() {
 
       <Modal open={modalAberto} onClose={() => setModalAberto(false)} title={ehEdicao ? "Editar venda" : "Nova venda"} wide>
         {editando && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="flex flex-col sm:grid sm:grid-cols-2 gap-4">
             <div className="col-span-2">
               <Field label="Veículo">
                 <Select
@@ -225,7 +226,11 @@ export function Vendas() {
             {editando.formaPagamento === "parcelado" && (
               <>
                 <Field label="Número de parcelas">
-                  <Input type="number" min={1} disabled={bloquearFinanceiro} value={editando.numeroParcelas} onChange={(e) => setEditando({ ...editando, numeroParcelas: Number(e.target.value) })} />
+                  <Select disabled={bloquearFinanceiro} value={editando.numeroParcelas} onChange={(e) => setEditando({ ...editando, numeroParcelas: Number(e.target.value) })}>
+                    {Array.from({ length: 60 }, (_, i) => i + 1).map((n) => (
+                      <option key={n} value={n}>{n}x</option>
+                    ))}
+                  </Select>
                 </Field>
                 <div className="sm:col-span-2 -mt-2">
                   <p className="text-xs text-gray-500">
@@ -292,6 +297,7 @@ function VendaLinha({
   const vendedor = usuarios.find((u) => u.id === venda.vendidoPor);
   const parcelasOrdenadas = [...parcelas].sort((a, b) => a.numero - b.numero);
   const saldoDevedor = parcelas.reduce((s, p) => s + (p.valorDevido - p.valorPago), 0);
+  const [recibo, setRecibo] = useState<AlvoRecibo | null>(null);
 
   return (
     <Card className="overflow-hidden">
@@ -329,9 +335,27 @@ function VendaLinha({
       </div>
 
       {expandido && cliente && (
-        <div className="border-t border-gray-100 p-4 bg-gray-50">
-          <ParcelasVenda parcelas={parcelasOrdenadas} cliente={cliente} templates={templates} darBaixaParcela={darBaixaParcela} editarValorParcela={editarValorParcela} />
+        <div className="border-t border-gray-100 p-4 bg-gray-50 space-y-2">
+          {venda.valorEntrada > 0 && (
+            <div className="bg-white rounded-lg border border-gray-100 px-3 py-2 flex items-center justify-between flex-wrap gap-2">
+              <div className="flex items-center gap-3">
+                <span className="text-sm font-medium">Entrada</span>
+                <Badge value="pago" />
+                <span className="text-xs text-gray-500">{formatData(venda.data)}</span>
+              </div>
+              <div className="flex items-center gap-3">
+                <span className="text-sm font-medium">{formatMoeda(venda.valorEntrada)}</span>
+                <button onClick={() => setRecibo({ tipo: "entrada" })} className="flex items-center gap-1 text-xs text-gray-600 hover:text-gray-900 font-medium">
+                  <Receipt size={14} /> Recibo
+                </button>
+              </div>
+            </div>
+          )}
+          <ParcelasVenda parcelas={parcelasOrdenadas} cliente={cliente} templates={templates} darBaixaParcela={darBaixaParcela} editarValorParcela={editarValorParcela} onRecibo={(p) => setRecibo({ tipo: "parcela", parcela: p })} temEntrada={venda.valorEntrada > 0} />
         </div>
+      )}
+      {cliente && (
+        <ReciboModal alvo={recibo} onClose={() => setRecibo(null)} venda={venda} veiculo={veiculo} cliente={cliente} parcelas={parcelasOrdenadas} />
       )}
     </Card>
   );
@@ -343,12 +367,16 @@ function ParcelasVenda({
   templates,
   darBaixaParcela,
   editarValorParcela,
+  onRecibo,
+  temEntrada,
 }: {
   parcelas: Parcela[];
   cliente: Cliente;
   templates: ReturnType<typeof useDados>["templates"];
   darBaixaParcela: ReturnType<typeof useDados>["darBaixaParcela"];
   editarValorParcela: ReturnType<typeof useDados>["editarValorParcela"];
+  onRecibo: (p: Parcela) => void;
+  temEntrada: boolean;
 }) {
   const { usuario } = useAuth();
   const [baixaAberta, setBaixaAberta] = useState<string | null>(null);
@@ -409,7 +437,8 @@ function ParcelasVenda({
     });
   }
 
-  if (parcelas.length === 0) return <p className="text-sm text-gray-400">Pagamento à vista, sem parcelas.</p>;
+  if (parcelas.length === 0)
+    return <p className="text-sm text-gray-400">{temEntrada ? "Valor total pago na entrada, sem parcelas." : "Pagamento à vista, sem parcelas."}</p>;
 
   return (
     <div className="space-y-2">
@@ -427,6 +456,11 @@ function ParcelasVenda({
                 <span className="text-sm">
                   {formatMoeda(p.valorPago)} / <span className="font-medium">{formatMoeda(p.valorDevido)}</span>
                 </span>
+                {p.valorPago > 0 && (
+                  <button onClick={() => onRecibo(p)} className="flex items-center gap-1 text-xs text-gray-600 hover:text-gray-900 font-medium">
+                    <Receipt size={14} /> Recibo
+                  </button>
+                )}
                 {p.status !== "pago" && (
                   <>
                     <a href={linkCobranca(p)} target="_blank" rel="noreferrer" className="flex items-center gap-1 text-xs text-emerald-600 hover:text-emerald-700 font-medium">
