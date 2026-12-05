@@ -48,7 +48,7 @@ export function Configuracoes() {
 
       <div>
         <h2 className="font-semibold text-gray-900 mb-3">Usuários</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 max-w-2xl">
+        <div className="flex flex-col md:grid md:grid-cols-2 gap-3 max-w-2xl">
           {usuarios.map((u) => (
             <SocioCard key={u.id} usuario={u} salvarUsuario={salvarUsuario} />
           ))}
