@@ -95,7 +95,7 @@ export function Dashboard() {
       <h1 className="text-2xl font-bold text-gray-900 mb-1">Dashboard</h1>
       <p className="text-gray-500 mb-6">Visão geral da Ozeias Veículos</p>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+      <div className="flex flex-col sm:grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
         {cards.map(({ label, value, icon: Icon, color }) => (
           <Card key={label} className="p-5">
             <div className={`w-10 h-10 rounded-lg flex items-center justify-center mb-3 ${color}`}>
@@ -107,7 +107,7 @@ export function Dashboard() {
         ))}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div className="flex flex-col lg:grid lg:grid-cols-2 gap-4">
         <Card className="p-5">
           <h2 className="font-semibold text-gray-900 mb-3">Resumo do estoque</h2>
           <div className="space-y-2 text-sm">
