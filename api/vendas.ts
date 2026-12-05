@@ -17,6 +17,7 @@ async function gerarParcelas(venda: any) {
   const valorAParcelar = venda.valorVenda - (venda.valorEntrada || 0);
   // Entrada cobriu tudo (ex.: à vista pago na hora): não gera parcela zerada.
   if (valorAParcelar <= 0.009) return;
+  venda.numeroParcelas = Math.min(Math.max(Math.round(Number(venda.numeroParcelas) || 1), 1), 60);
   const valorParcela = valorAParcelar / venda.numeroParcelas;
   const dataBase = new Date(venda.data);
   const linhas = [];
@@ -103,6 +104,19 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
         if (mudouFinanceiro) {
           await gerarParcelas(venda);
+          // Atualiza a entrada no caixa (pode ter sido incluída, alterada ou removida)
+          await db.delete(schema.movimentacoes).where(eq(schema.movimentacoes.id, `entrada_${venda.id}`));
+          if (venda.valorEntrada > 0) {
+            await db.insert(schema.movimentacoes).values({
+              id: `entrada_${venda.id}`,
+              tipo: "entrada",
+              valor: venda.valorEntrada,
+              descricao: "Entrada recebida na venda",
+              categoria: "Entrada de venda",
+              data: venda.data,
+              veiculoId: venda.veiculoId,
+            });
+          }
         }
 
         // Se trocou o veículo da venda, devolve o carro antigo pro estoque
