@@ -197,7 +197,7 @@ function FormularioContrato({
     <div className="space-y-6">
       <section>
         <h3 className="font-semibold text-gray-800 mb-2 text-sm">Representante e pagamento</h3>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div className="flex flex-col sm:grid sm:grid-cols-2 gap-3">
           <Field label="Proprietário (assina pela Ozeias Veículos)">
             <Input value={dados.representanteVendedor} onChange={(e) => setDados({ ...dados, representanteVendedor: e.target.value })} />
           </Field>
@@ -234,7 +234,7 @@ function FormularioContrato({
 
       <section>
         <h3 className="font-semibold text-gray-800 mb-2 text-sm">Entrega</h3>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div className="flex flex-col sm:grid sm:grid-cols-3 gap-3">
           <Field label="Data de entrega">
             <Input type="date" value={dados.dataEntrega} onChange={(e) => setDados({ ...dados, dataEntrega: e.target.value })} />
           </Field>
@@ -273,7 +273,7 @@ function FormularioContrato({
         <Field label="Defeitos/avarias/observações informadas ao comprador">
           <Textarea rows={2} value={dados.ressalvas} onChange={(e) => setDados({ ...dados, ressalvas: e.target.value })} />
         </Field>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
+        <div className="flex flex-col sm:grid sm:grid-cols-2 gap-3 mt-3">
           <label className="flex items-center gap-1.5 text-sm text-gray-600">
             <input type="checkbox" checked={v.motorNormal} onChange={(e) => setDados({ ...dados, vistoria: { ...v, motorNormal: e.target.checked } })} />
             Motor normal
@@ -296,7 +296,7 @@ function FormularioContrato({
           </label>
         </div>
         {mostrarGarantia && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
+          <div className="flex flex-col sm:grid sm:grid-cols-2 gap-3 mt-3">
             <Field label="Lataria/pintura">
               <Input value={v.lataria} onChange={(e) => setDados({ ...dados, vistoria: { ...v, lataria: e.target.value } })} />
             </Field>
@@ -316,7 +316,7 @@ function FormularioContrato({
       {mostrarGarantia && (
         <section>
           <h3 className="font-semibold text-gray-800 mb-2 text-sm">Garantia (Anexo II)</h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="flex flex-col sm:grid sm:grid-cols-2 gap-3">
             <Field label="Prazo (dias)">
               <Input type="number" value={g.prazoDias} onChange={(e) => setDados({ ...dados, garantia: { ...g, prazoDias: Number(e.target.value) } })} />
             </Field>
