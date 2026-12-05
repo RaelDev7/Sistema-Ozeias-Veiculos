@@ -92,7 +92,7 @@ export function Clientes() {
         )}
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="flex flex-col md:grid md:grid-cols-2 lg:grid-cols-3 gap-4">
         {lista.map((c) => (
           <Card key={c.id} className="p-4">
             <div className="flex justify-between items-start">
@@ -123,12 +123,12 @@ export function Clientes() {
       <Modal open={modalAberto} onClose={() => setModalAberto(false)} title={editando?.nome ? "Editar cliente" : "Novo cliente"} wide>
         {editando && (
           <div className="space-y-4">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="flex flex-col sm:grid sm:grid-cols-2 gap-3">
               <Field label="Nome">
                 <Input value={editando.nome} onChange={(e) => setEditando({ ...editando, nome: e.target.value })} />
               </Field>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="flex flex-col sm:grid sm:grid-cols-2 gap-3">
               <Field label="CPF">
                 <Input value={editando.cpf} onChange={(e) => setEditando({ ...editando, cpf: e.target.value })} />
               </Field>
@@ -136,7 +136,7 @@ export function Clientes() {
                 <Input value={editando.rg} onChange={(e) => setEditando({ ...editando, rg: e.target.value })} />
               </Field>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="flex flex-col sm:grid sm:grid-cols-2 gap-3">
               <Field label="Nacionalidade">
                 <Input value={editando.nacionalidade} onChange={(e) => setEditando({ ...editando, nacionalidade: e.target.value })} />
               </Field>
@@ -144,7 +144,7 @@ export function Clientes() {
                 <Input placeholder="Solteiro(a), Casado(a)..." value={editando.estadoCivil} onChange={(e) => setEditando({ ...editando, estadoCivil: e.target.value })} />
               </Field>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="flex flex-col sm:grid sm:grid-cols-2 gap-3">
               <Field label="Telefone (WhatsApp, com DDD)">
                 <Input placeholder="88999999999" value={editando.telefone} onChange={(e) => setEditando({ ...editando, telefone: e.target.value })} />
               </Field>
@@ -155,7 +155,7 @@ export function Clientes() {
             <Field label="Endereço (rua/número)">
               <Input value={editando.endereco} onChange={(e) => setEditando({ ...editando, endereco: e.target.value })} />
             </Field>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="flex flex-col sm:grid sm:grid-cols-3 gap-3">
               <Field label="Bairro">
                 <Input value={editando.bairro} onChange={(e) => setEditando({ ...editando, bairro: e.target.value })} />
               </Field>
